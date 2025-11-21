@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="呼家楼中心小学三年级下学期学习任务管理系统">
+    <title>雷澈学习任务管理</title>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 15px;
+    color: #333;
+    font-size: 18px;
+}
+
+.container {
+    max-width: 100%;
+    min-height: calc(100vh - 30px);
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid #667eea;
+}
+
+header h1 {
+    font-size: 3.2em;
+    color: #667eea;
+    margin-bottom: 10px;
+}
+
+header h2 {
+    font-size: 1.6em;
+    color: #666;
+    font-weight: normal;
+}
+
+.nav-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.nav-tags {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.nav-tag {
+    padding: 4px 12px;
+    border: 1px solid #ddd;
+    background: white;
+    color: #666;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.75em;
+    transition: all 0.3s;
+    white-space: nowrap;
+}
+
+.nav-tag:hover {
+    background: #f5f5f5;
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.nav-tag.active {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.view-container {
+    display: none;
+    flex: 1;
+    overflow: visible;
+    min-height: 0;
+}
+
+.view-container.active {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.week-navigation, .month-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.nav-btn {
+    padding: 10px 20px;
+    background: white;
+    border: 2px solid #667eea;
+    color: #667eea;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: all 0.3s;
+}
+
+.nav-btn:hover {
+    background: #667eea;
+    color: white;
+}
+
+#weekRange, #monthTitle {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #333;
+}
+
+.view-container {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+    align-items: start;
+}
+
+.day-column {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    height: auto;
+}
+
+.day-header {
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.4em;
+    color: #667eea;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.courses-container {
+    flex: 1;
+    position: relative;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    min-height: fit-content;
+}
+
+.time-period {
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.time-period-header {
+    font-size: 1em;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 6px;
+    padding: 4px 8px;
+    background: #e8ecff;
+    border-radius: 5px;
+}
+
+.time-period-header.morning {
+    background: #fff4e6;
+    color: #e65100;
+}
+
+.time-period-header.afternoon {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.time-period-header.evening {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.course-item {
+    background: white;
+    border-left: 5px solid #667eea;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+}
+
+.course-item.has-bg {
+    border-left-width: 0;
+}
+
+.course-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.course-item.校内 {
+    border-left-color: #4caf50;
+}
+
+.course-item.校外 {
+    border-left-color: #ff9800;
+}
+
+.course-item.集训 {
+    border-left-color: #f44336;
+}
+
+.course-item.has-bg .course-category {
+    background: rgba(0, 0, 0, 0.08);
+    color: inherit;
+}
+
+.course-item.has-bg .course-time {
+    color: inherit;
+    opacity: 0.8;
+}
+
+.course-item.has-bg .course-name {
+    color: inherit;
+}
+
+.course-time {
+    font-size: 1em;
+    color: #666;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.course-name {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 4px;
+    font-size: 1.1em;
+    line-height: 1.3;
+}
+
+.course-category {
+    font-size: 0.85em;
+    color: #999;
+    background: #f0f0f0;
+    padding: 3px 6px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.empty-area {
+    min-height: 30px;
+    border: none;
+    border-radius: 8px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    flex-shrink: 0;
+    opacity: 0.3;
+}
+
+.empty-area:hover {
+    opacity: 0.6;
+    background: #f0f4ff;
+}
+
+.empty-hint {
+    color: #999;
+    font-size: 1.5em;
+    text-align: center;
+    padding: 5px;
+    font-weight: 300;
+}
+
+.empty-area:hover .empty-hint {
+    color: #667eea;
+}
+
+.month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.month-day {
+    min-height: 120px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 10px;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.month-day:hover {
+    border-color: #667eea;
+    background: #f0f4ff;
+}
+
+.month-day.today {
+    border-color: #667eea;
+    background: #e8ecff;
+}
+
+.month-day.other-month {
+    opacity: 0.4;
+}
+
+.day-number {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #333;
+    font-size: 1.3em;
+}
+
+.month-course {
+    font-size: 0.9em;
+    padding: 5px 8px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    border-left: 3px solid #667eea;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.month-course.校内 {
+    border-left-color: #4caf50;
+}
+
+.month-course.校外 {
+    border-left-color: #ff9800;
+}
+
+.month-course.集训 {
+    border-left-color: #f44336;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+}
+
+.modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #999;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.close:hover {
+    color: #333;
+}
+
+.modal-content h3 {
+    margin-bottom: 20px;
+    color: #667eea;
+    font-size: 1.8em;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #555;
+    font-weight: 500;
+    font-size: 1.1em;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1.1em;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.btn-primary {
+    padding: 14px 28px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    background: #5568d3;
+}
+
+.btn-secondary {
+    padding: 14px 28px;
+    background: #f5f5f5;
+    color: #333;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+    background: #e0e0e0;
+}
+
+#deleteBtn {
+    background: #f44336;
+    color: white;
+}
+
+#deleteBtn:hover {
+    background: #d32f2f;
+}
+
+@media (max-width: 768px) {
+    .week-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .month-grid {
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+    }
+
+    .month-day {
+        min-height: 80px;
+        padding: 5px;
+    }
+
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .view-toggle {
+        width: 100%;
+        justify-content: center;
+    }
+}
+    </style>
+    <script>
+// 课程数据模型
+class CourseManager {
+    constructor() {
+        this.courses = this.loadCourses();
+        this.currentWeekStart = this.getWeekStart(new Date());
+        this.currentMonth = new Date().getMonth();
+        this.currentYear = new Date().getFullYear();
+    }
+
+    // 从图片中提取的初始课程数据
+    getInitialCourses() {
+        return [
+            {
+                id: '1',
+                name: '思维班',
+                category: '校外',
+                day: 0,
+                startTime: '16:00',
+                endTime: '17:30',
+                type: 'regular'
+            },
+            {
+                id: '2',
+                name: '厚少三下',
+                category: '校外',
+                day: 1,
+                startTime: '18:00',
+                endTime: '20:00',
+                type: 'regular'
+            },
+            {
+                id: '3',
+                name: '火花创新班',
+                category: '校外',
+                day: 2,
+                startTime: '19:15',
+                endTime: '20:15',
+                type: 'regular'
+            },
+            {
+                id: '4',
+                name: '篮球课',
+                category: '校外',
+                day: 3,
+                startTime: '08:50',
+                endTime: '10:20',
+                type: 'regular'
+            },
+            {
+                id: '5',
+                name: '机器人',
+                category: '校外',
+                day: 3,
+                startTime: '15:45',
+                endTime: '17:45',
+                type: 'regular'
+            },
+            {
+                id: '6',
+                name: '火花创新班',
+                category: '校外',
+                day: 3,
+                startTime: '19:15',
+                endTime: '20:15',
+                type: 'regular'
+            },
+            {
+                id: '7',
+                name: '游泳训',
+                category: '校外',
+                day: 6,
+                startTime: '16:00',
+                endTime: '17:30',
+                type: 'regular'
+            }
+        ];
+    }
+
+    // 加载课程（从本地存储或初始数据）
+    loadCourses() {
+        const saved = localStorage.getItem('courses');
+        if (saved) {
+            return JSON.parse(saved);
+        }
+        return this.getInitialCourses();
+    }
+
+    // 保存课程到本地存储
+    saveCourses() {
+        localStorage.setItem('courses', JSON.stringify(this.courses));
+    }
+
+    // 添加课程
+    addCourse(course) {
+        if (!course.id) {
+            course.id = Date.now().toString();
+        }
+        this.courses.push(course);
+        this.saveCourses();
+    }
+
+    // 更新课程
+    updateCourse(id, updates) {
+        const index = this.courses.findIndex(c => c.id === id);
+        if (index !== -1) {
+            this.courses[index] = { ...this.courses[index], ...updates };
+            this.saveCourses();
+            return true;
+        }
+        return false;
+    }
+
+    // 删除课程
+    deleteCourse(id) {
+        const index = this.courses.findIndex(c => c.id === id);
+        if (index !== -1) {
+            this.courses.splice(index, 1);
+            this.saveCourses();
+            return true;
+        }
+        return false;
+    }
+
+    // 根据日期获取课程
+    getCoursesForDate(date) {
+        const dayOfWeek = date.getDay();
+        
+        return this.courses.filter(course => {
+            if (course.type === 'holiday') {
+                const startDate = new Date(course.startDate);
+                const endDate = new Date(course.endDate);
+                return date >= startDate && date <= endDate && 
+                       this.getDayOfWeek(date) === course.day;
+            } else {
+                return course.day === (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
+            }
+        });
+    }
+
+    // 获取星期几（0=周一，6=周日）
+    getDayOfWeek(date) {
+        const day = date.getDay();
+        return day === 0 ? 6 : day - 1;
+    }
+
+    // 格式化日期
+    formatDate(date) {
+        return date.toISOString().split('T')[0];
+    }
+
+    // 获取周的开始日期（周一）
+    getWeekStart(date) {
+        const d = new Date(date);
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        return new Date(d.setDate(diff));
+    }
+}
+
+// 应用主类
+class ScheduleApp {
+    constructor() {
+        this.courseManager = new CourseManager();
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.renderWeekView();
+        this.renderMonthView();
+    }
+
+    setupEventListeners() {
+        document.getElementById('weekViewBtn').addEventListener('click', () => {
+            this.switchView('week');
+        });
+        document.getElementById('monthViewBtn').addEventListener('click', () => {
+            this.switchView('month');
+        });
+        document.getElementById('weekViewBtn2').addEventListener('click', () => {
+            this.switchView('week');
+        });
+        document.getElementById('monthViewBtn2').addEventListener('click', () => {
+            this.switchView('month');
+        });
+
+        document.getElementById('prevWeek').addEventListener('click', () => {
+            const start = new Date(this.courseManager.currentWeekStart);
+            start.setDate(start.getDate() - 7);
+            this.courseManager.currentWeekStart = start;
+            this.renderWeekView();
+        });
+        document.getElementById('nextWeek').addEventListener('click', () => {
+            const start = new Date(this.courseManager.currentWeekStart);
+            start.setDate(start.getDate() + 7);
+            this.courseManager.currentWeekStart = start;
+            this.renderWeekView();
+        });
+
+        document.getElementById('prevMonth').addEventListener('click', () => {
+            this.courseManager.currentMonth--;
+            if (this.courseManager.currentMonth < 0) {
+                this.courseManager.currentMonth = 11;
+                this.courseManager.currentYear--;
+            }
+            this.renderMonthView();
+        });
+        document.getElementById('nextMonth').addEventListener('click', () => {
+            this.courseManager.currentMonth++;
+            if (this.courseManager.currentMonth > 11) {
+                this.courseManager.currentMonth = 0;
+                this.courseManager.currentYear++;
+            }
+            this.renderMonthView();
+        });
+
+        document.getElementById('addHolidayBtn').addEventListener('click', () => {
+            this.openCourseModal(null, 'holiday');
+        });
+        document.getElementById('addHolidayBtn2').addEventListener('click', () => {
+            this.openCourseModal(null, 'holiday');
+        });
+
+        const modal = document.getElementById('courseModal');
+        const closeBtn = document.querySelector('.close');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        closeBtn.addEventListener('click', () => this.closeModal());
+        cancelBtn.addEventListener('click', () => this.closeModal());
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) this.closeModal();
+        });
+
+        document.getElementById('courseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.saveCourse();
+        });
+
+        document.getElementById('deleteBtn').addEventListener('click', () => {
+            const id = document.getElementById('courseId').value;
+            if (id && confirm('确定要删除这门课程吗？')) {
+                this.courseManager.deleteCourse(id);
+                this.closeModal();
+                this.renderWeekView();
+                this.renderMonthView();
+            }
+        });
+
+        document.getElementById('courseCategory').addEventListener('change', (e) => {
+            const category = e.target.value;
+            const dateRangeGroup = document.getElementById('dateRangeGroup');
+            const endDateGroup = document.getElementById('endDateGroup');
+            if (category === '集训') {
+                dateRangeGroup.style.display = 'block';
+                endDateGroup.style.display = 'block';
+                document.getElementById('courseType').value = 'holiday';
+            } else {
+                dateRangeGroup.style.display = 'none';
+                endDateGroup.style.display = 'none';
+                document.getElementById('courseType').value = 'regular';
+            }
+        });
+    }
+
+    // 为课程名称生成马卡龙色系颜色
+    getCourseColor(courseName) {
+        if (!this.courseColors) {
+            this.courseColors = {};
+        }
+        if (!this.courseColors[courseName]) {
+            // 使用课程名称的哈希值生成颜色
+            let hash = 0;
+            for (let i = 0; i < courseName.length; i++) {
+                hash = courseName.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            // 马卡龙色系：柔和的色调，低饱和度，高亮度
+            // 色相：选择柔和的颜色范围（粉色、蓝色、绿色、黄色、紫色等）
+            const hue = Math.abs(hash) % 360;
+            // 饱和度：30-50%（马卡龙色系饱和度较低）
+            const saturation = 30 + (Math.abs(hash) % 20); // 30-50%
+            // 亮度：75-90%（马卡龙色系亮度较高，颜色较浅）
+            const lightness = 75 + (Math.abs(hash) % 15); // 75-90%
+            this.courseColors[courseName] = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+        }
+        return this.courseColors[courseName];
+    }
+    
+    // 根据背景颜色判断文字颜色（马卡龙色系较浅，使用深色文字）
+    getTextColor(bgColor) {
+        // 提取亮度值
+        const match = bgColor.match(/hsl\(\d+,\s*\d+%,\s*(\d+)%\)/);
+        if (match) {
+            const lightness = parseInt(match[1]);
+            // 如果亮度高于70%，使用深色文字，否则使用白色
+            return lightness > 70 ? '#333' : 'white';
+        }
+        return '#333';
+    }
+
+    switchView(view) {
+        document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-tag').forEach(b => b.classList.remove('active'));
+        
+        if (view === 'week') {
+            document.getElementById('weekView').classList.add('active');
+            document.getElementById('weekViewBtn').classList.add('active');
+            this.renderWeekView();
+        } else {
+            document.getElementById('monthView').classList.add('active');
+            document.getElementById('monthViewBtn2').classList.add('active');
+            this.renderMonthView();
+        }
+    }
+
+    // 判断时间段
+    getTimePeriod(startTime) {
+        const hour = parseInt(startTime.split(':')[0]);
+        if (hour < 12) {
+            return 'morning';
+        } else if (hour < 18) {
+            return 'afternoon';
+        } else {
+            return 'evening';
+        }
+    }
+
+    // 获取时间段名称
+    getTimePeriodName(period) {
+        const names = {
+            'morning': '上午',
+            'afternoon': '下午',
+            'evening': '晚上'
+        };
+        return names[period] || '';
+    }
+
+    renderWeekView() {
+        const weekStart = this.courseManager.currentWeekStart;
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekEnd.getDate() + 6);
+
+        const formatDate = (date) => {
+            return `${date.getMonth() + 1}月${date.getDate()}日`;
+        };
+        document.getElementById('weekRange').textContent = 
+            `${formatDate(weekStart)} - ${formatDate(weekEnd)}`;
+
+        const weekGrid = document.getElementById('weekGrid');
+        weekGrid.innerHTML = '';
+
+        const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+        for (let i = 0; i < 7; i++) {
+            const dayDate = new Date(weekStart);
+            dayDate.setDate(dayDate.getDate() + i);
+            
+            const dayColumn = document.createElement('div');
+            dayColumn.className = 'day-column';
+            
+            const dayHeader = document.createElement('div');
+            dayHeader.className = 'day-header';
+            dayHeader.textContent = `${dayNames[i]} ${dayDate.getMonth() + 1}/${dayDate.getDate()}`;
+            dayColumn.appendChild(dayHeader);
+
+            const coursesContainer = document.createElement('div');
+            coursesContainer.className = 'courses-container';
+
+            const courses = this.courseManager.getCoursesForDate(dayDate);
+            courses.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+            // 按时间段分组
+            const periodGroups = {
+                'morning': [],
+                'afternoon': [],
+                'evening': []
+            };
+
+            courses.forEach(course => {
+                const period = this.getTimePeriod(course.startTime);
+                periodGroups[period].push(course);
+            });
+
+            // 按时间段顺序渲染
+            const periods = ['morning', 'afternoon', 'evening'];
+            periods.forEach(period => {
+                if (periodGroups[period].length > 0) {
+                    const periodDiv = document.createElement('div');
+                    periodDiv.className = 'time-period';
+
+                    const periodHeader = document.createElement('div');
+                    periodHeader.className = `time-period-header ${period}`;
+                    periodHeader.textContent = this.getTimePeriodName(period);
+                    periodDiv.appendChild(periodHeader);
+
+                    periodGroups[period].forEach(course => {
+                        const courseItem = document.createElement('div');
+                        const bgColor = this.getCourseColor(course.name);
+                        const textColor = this.getTextColor(bgColor);
+                        courseItem.className = `course-item ${course.category} has-bg`;
+                        courseItem.style.backgroundColor = bgColor;
+                        courseItem.style.color = textColor;
+                        courseItem.innerHTML = `
+                            <div class="course-time">${course.startTime} - ${course.endTime}</div>
+                            <div class="course-name">${course.name}</div>
+                            <div class="course-category">${course.category}</div>
+                        `;
+                        courseItem.addEventListener('click', () => {
+                            this.openCourseModal(course);
+                        });
+                        periodDiv.appendChild(courseItem);
+                    });
+
+                    coursesContainer.appendChild(periodDiv);
+                }
+            });
+
+            const emptyArea = document.createElement('div');
+            emptyArea.className = 'empty-area';
+            emptyArea.innerHTML = '<div class="empty-hint">+</div>';
+            emptyArea.title = '点击添加课程';
+            emptyArea.addEventListener('click', () => {
+                this.openCourseModal(null, 'regular', i);
+            });
+            coursesContainer.appendChild(emptyArea);
+            
+            dayColumn.appendChild(coursesContainer);
+            weekGrid.appendChild(dayColumn);
+        }
+    }
+
+    renderMonthView() {
+        const year = this.courseManager.currentYear;
+        const month = this.courseManager.currentMonth;
+        
+        document.getElementById('monthTitle').textContent = 
+            `${year}年${month + 1}月`;
+
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const startDay = this.courseManager.getDayOfWeek(firstDay);
+        const monthGrid = document.getElementById('monthGrid');
+        monthGrid.innerHTML = '';
+
+        const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+        dayNames.forEach(name => {
+            const header = document.createElement('div');
+            header.className = 'month-day';
+            header.style.fontWeight = 'bold';
+            header.style.textAlign = 'center';
+            header.style.padding = '10px';
+            header.textContent = name;
+            monthGrid.appendChild(header);
+        });
+
+        for (let i = 0; i < startDay; i++) {
+            const emptyDay = document.createElement('div');
+            emptyDay.className = 'month-day other-month';
+            monthGrid.appendChild(emptyDay);
+        }
+
+        const today = new Date();
+        for (let date = 1; date <= lastDay.getDate(); date++) {
+            const currentDate = new Date(year, month, date);
+            const isToday = currentDate.toDateString() === today.toDateString();
+            
+            const dayCell = document.createElement('div');
+            dayCell.className = `month-day ${isToday ? 'today' : ''}`;
+            
+            const dayNumber = document.createElement('div');
+            dayNumber.className = 'day-number';
+            dayNumber.textContent = date;
+            dayCell.appendChild(dayNumber);
+
+            const courses = this.courseManager.getCoursesForDate(currentDate);
+            courses.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+            courses.slice(0, 3).forEach(course => {
+                const courseDiv = document.createElement('div');
+                const bgColor = this.getCourseColor(course.name);
+                const textColor = this.getTextColor(bgColor);
+                courseDiv.className = `month-course ${course.category}`;
+                courseDiv.style.backgroundColor = bgColor;
+                courseDiv.style.color = textColor;
+                courseDiv.style.borderLeft = 'none';
+                courseDiv.textContent = `${course.startTime} ${course.name}`;
+                courseDiv.title = `${course.startTime}-${course.endTime} ${course.name} (${course.category})`;
+                courseDiv.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.openCourseModal(course);
+                });
+                dayCell.appendChild(courseDiv);
+            });
+
+            if (courses.length > 3) {
+                const moreDiv = document.createElement('div');
+                moreDiv.className = 'month-course';
+                moreDiv.textContent = `还有 ${courses.length - 3} 门课程...`;
+                moreDiv.style.fontSize = '0.7em';
+                moreDiv.style.color = '#999';
+                dayCell.appendChild(moreDiv);
+            }
+
+            if (!dayCell.classList.contains('other-month')) {
+                dayCell.addEventListener('click', (e) => {
+                    // 如果点击的是课程，不触发添加
+                    if (e.target.classList.contains('month-course') || e.target.closest('.month-course')) {
+                        return;
+                    }
+                    const dayOfWeek = this.courseManager.getDayOfWeek(currentDate);
+                    this.openCourseModal(null, 'regular', dayOfWeek);
+                });
+            }
+
+            monthGrid.appendChild(dayCell);
+        }
+
+        const totalCells = monthGrid.children.length;
+        const remaining = 42 - totalCells;
+        for (let i = 0; i < remaining; i++) {
+            const emptyDay = document.createElement('div');
+            emptyDay.className = 'month-day other-month';
+            monthGrid.appendChild(emptyDay);
+        }
+    }
+
+    openCourseModal(course, type = 'regular', defaultDay = null) {
+        const modal = document.getElementById('courseModal');
+        const form = document.getElementById('courseForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const deleteBtn = document.getElementById('deleteBtn');
+
+        if (course) {
+            modalTitle.textContent = '编辑课程';
+            deleteBtn.style.display = 'block';
+            document.getElementById('courseId').value = course.id;
+            document.getElementById('courseName').value = course.name;
+            document.getElementById('courseCategory').value = course.category;
+            document.getElementById('courseDay').value = course.day;
+            document.getElementById('startTime').value = course.startTime;
+            document.getElementById('endTime').value = course.endTime;
+            document.getElementById('courseType').value = course.type || 'regular';
+            
+            if (course.type === 'holiday') {
+                document.getElementById('dateRangeGroup').style.display = 'block';
+                document.getElementById('endDateGroup').style.display = 'block';
+                document.getElementById('startDate').value = course.startDate || '';
+                document.getElementById('endDate').value = course.endDate || '';
+            } else {
+                document.getElementById('dateRangeGroup').style.display = 'none';
+                document.getElementById('endDateGroup').style.display = 'none';
+            }
+        } else {
+            if (type === 'holiday') {
+                modalTitle.textContent = '新增假期集训';
+                document.getElementById('courseCategory').value = '集训';
+                document.getElementById('courseType').value = 'holiday';
+                document.getElementById('dateRangeGroup').style.display = 'block';
+                document.getElementById('endDateGroup').style.display = 'block';
+            } else {
+                modalTitle.textContent = '新增课程';
+                document.getElementById('courseType').value = 'regular';
+                document.getElementById('dateRangeGroup').style.display = 'none';
+                document.getElementById('endDateGroup').style.display = 'none';
+                if (defaultDay !== null) {
+                    document.getElementById('courseDay').value = defaultDay;
+                }
+            }
+            deleteBtn.style.display = 'none';
+            form.reset();
+            document.getElementById('courseId').value = '';
+            if (type === 'holiday') {
+                document.getElementById('courseCategory').value = '集训';
+                document.getElementById('courseType').value = 'holiday';
+                document.getElementById('dateRangeGroup').style.display = 'block';
+                document.getElementById('endDateGroup').style.display = 'block';
+            } else if (defaultDay !== null) {
+                document.getElementById('courseDay').value = defaultDay;
+            }
+        }
+
+        modal.classList.add('active');
+    }
+
+    closeModal() {
+        document.getElementById('courseModal').classList.remove('active');
+        document.getElementById('courseForm').reset();
+    }
+
+    saveCourse() {
+        const id = document.getElementById('courseId').value;
+        const course = {
+            name: document.getElementById('courseName').value,
+            category: document.getElementById('courseCategory').value,
+            day: parseInt(document.getElementById('courseDay').value),
+            startTime: document.getElementById('startTime').value,
+            endTime: document.getElementById('endTime').value,
+            type: document.getElementById('courseType').value
+        };
+
+        if (course.type === 'holiday') {
+            course.startDate = document.getElementById('startDate').value;
+            course.endDate = document.getElementById('endDate').value;
+        }
+
+        if (id) {
+            this.courseManager.updateCourse(id, course);
+        } else {
+            this.courseManager.addCourse(course);
+        }
+
+        this.closeModal();
+        this.renderWeekView();
+        this.renderMonthView();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    new ScheduleApp();
+    
+    // 自动全屏
+    if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(err => {
+            console.log('无法进入全屏模式:', err);
+        });
+    } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen();
+    } else if (document.documentElement.mozRequestFullScreen) {
+        document.documentElement.mozRequestFullScreen();
+    } else if (document.documentElement.msRequestFullscreen) {
+        document.documentElement.msRequestFullscreen();
+    }
+});
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>雷澈学习任务管理</h1>
+            <h2>呼家楼中心小学三年级下</h2>
+        </header>
+
+        <div id="weekView" class="view-container active">
+            <div class="week-navigation">
+                <button id="prevWeek" class="nav-btn">◀ 上一周</button>
+                <div class="nav-center">
+                    <span id="weekRange"></span>
+                    <div class="nav-tags">
+                        <button id="weekViewBtn" class="nav-tag active">周视图</button>
+                        <button id="monthViewBtn" class="nav-tag">月视图</button>
+                        <button id="addHolidayBtn" class="nav-tag">新增假期集训</button>
+                    </div>
+                </div>
+                <button id="nextWeek" class="nav-btn">下一周 ▶</button>
+            </div>
+            <div class="week-grid" id="weekGrid"></div>
+        </div>
+
+        <div id="monthView" class="view-container">
+            <div class="month-navigation">
+                <button id="prevMonth" class="nav-btn">◀ 上一月</button>
+                <div class="nav-center">
+                    <span id="monthTitle"></span>
+                    <div class="nav-tags">
+                        <button id="weekViewBtn2" class="nav-tag">周视图</button>
+                        <button id="monthViewBtn2" class="nav-tag active">月视图</button>
+                        <button id="addHolidayBtn2" class="nav-tag">新增假期集训</button>
+                    </div>
+                </div>
+                <button id="nextMonth" class="nav-btn">下一月 ▶</button>
+            </div>
+            <div class="month-grid" id="monthGrid"></div>
+        </div>
+    </div>
+
+    <div id="courseModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3 id="modalTitle">编辑课程</h3>
+            <form id="courseForm">
+                <input type="hidden" id="courseId">
+                <input type="hidden" id="courseType" value="regular">
+                
+                <div class="form-group">
+                    <label for="courseName">课程名称：</label>
+                    <input type="text" id="courseName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="courseCategory">课程类型：</label>
+                    <select id="courseCategory" required>
+                        <option value="校内">校内课程</option>
+                        <option value="校外">校外课程</option>
+                        <option value="集训">假期集训</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="courseDay">星期：</label>
+                    <select id="courseDay" required>
+                        <option value="0">周一</option>
+                        <option value="1">周二</option>
+                        <option value="2">周三</option>
+                        <option value="3">周四</option>
+                        <option value="4">周五</option>
+                        <option value="5">周六</option>
+                        <option value="6">周日</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="startTime">开始时间：</label>
+                    <input type="time" id="startTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="endTime">结束时间：</label>
+                    <input type="time" id="endTime" required>
+                </div>
+
+                <div class="form-group" id="dateRangeGroup" style="display: none;">
+                    <label for="startDate">开始日期：</label>
+                    <input type="date" id="startDate">
+                </div>
+
+                <div class="form-group" id="endDateGroup" style="display: none;">
+                    <label for="endDate">结束日期：</label>
+                    <input type="date" id="endDate">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">保存</button>
+                    <button type="button" class="btn-secondary" id="deleteBtn" style="display: none;">删除</button>
+                    <button type="button" class="btn-secondary" id="cancelBtn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
